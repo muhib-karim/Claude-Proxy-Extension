@@ -1,17 +1,29 @@
 {
     "name": "claude-proxy-status",
-    "displayName": "Claude Proxy Status",
-    "description": "Status bar item to control/monitor Antigravity Claude Proxy with live dashboard",
-    "version": "1.1.0",
+    "displayName": "Antigravity Proxy Status",
+    "description": "Model switching for Antigravity Claude Proxy with IDE account switcher",
+    "version": "3.8.0",
     "publisher": "ai-dev-2024",
     "repository": {
         "type": "git",
-        "url": "https://github.com/ai-dev-2024/Claude-Proxy-Extension"
+        "url": "https://github.com/ai-dev-2024/Antigravity-Claude-Code-Proxy"
     },
     "icon": "icon.png",
+    "license": "MIT",
     "engines": {
         "vscode": "^1.80.0"
     },
+    "categories": [
+        "Other"
+    ],
+    "keywords": [
+        "antigravity",
+        "claude",
+        "proxy",
+        "google ai",
+        "gemini",
+        "model-switcher"
+    ],
     "activationEvents": [
         "onStartupFinished"
     ],
@@ -19,8 +31,16 @@
     "contributes": {
         "commands": [
             {
-                "command": "claude-proxy.openDashboard",
-                "title": "Open Claude Proxy Dashboard"
+                "command": "antigravity.openDashboard",
+                "title": "Antigravity: Open Dashboard"
+            },
+            {
+                "command": "antigravity.switchModel",
+                "title": "Antigravity: Switch Model"
+            },
+            {
+                "command": "antigravity.switchIDEAccount",
+                "title": "Antigravity: Switch IDE Account"
             }
         ]
     }

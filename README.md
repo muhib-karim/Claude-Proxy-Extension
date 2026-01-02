@@ -1,39 +1,58 @@
-# Claude Proxy Status
+# Antigravity Proxy Status
 
-[![Support on Ko-fi](https://storage.ko-fi.com/cdn/kofi1.png)](https://ko-fi.com/ai_dev_2024)
+VS Code extension for Antigravity Claude Proxy - multi-account management and model switching.
 
-Seamlessly monitor your **Antigravity Claude Proxy** usage directly from VS Code. This extension provides a real-time dashboard and status bar integration to keep track of your LLM quotas across multiple Google AI accounts.
+## Features
 
-![Dashboard Preview](screenshot.png)
+### 🧠 Model Switching
+- **Status bar model display** - Shows current model at a glance
+- **One-click switching** - Click model name to switch between Flash, Pro, Opus, Sonnet, and more
+- **Window-local** - Each VS Code window can have its own model selection
 
-## ✨ Features
+### 👤 Account Management
+- **Account status icon** - Shows signed-in accounts in status bar
+- **Rich hover tooltip** - View all connected accounts with one hover
+- **Quick sign-in** - Sign in with Google, GitHub, or Microsoft
+- **Session tracking** - Automatically detects auth changes
 
--   **🚀 Auto-Start Proxy**: Automatically detects and starts the local proxy server in the background.
--   **📊 Real-Time Dashboard**: Visualize usage limits for Gemini, Claude, and other models with color-coded progress bars.
--   **👤 Multi-Account View**: See all your configured Google AI accounts and their individual quotas.
--   **🔄 Live Sync**: Updates every 30 seconds or on-demand with Refresh button.
--   **📱 Compact Layout**: Optimized for sidebar viewing with responsive design.
--   **⚡ Zero-Config**: Just install and click the status bar item.
+### 📊 Dashboard Access
+- **One-click dashboard** - Click server icon to open proxy dashboard
+- **View quotas** - Check usage limits and reset times
 
-## 🚀 Getting Started
+## Status Bar Layout
 
-1.  **Prerequisite**: Ensure you have the `antigravity-claude-proxy` project available in your workspace and running on `localhost:8080`.
-2.  **Install**: Get the extension from the Marketplace or Open VSX.
-3.  **Activate**: Click `$(server) Claude Proxy` in the status bar.
-4.  **Enjoy**: The dashboard opens showing all accounts and their quota status.
+From left to right:
+1. **$(account)** Account icon - Click to manage accounts
+2. **Model name** - Click to switch models (shows "Offline" in red when proxy is down)
 
-## 📋 What's New in v1.1.0
+## Commands
 
-- **Fixed**: Dashboard now works properly in VS Code webview (absolute URL fix)
-- **Improved**: Compact layout optimized for sidebar panel view
-- **Improved**: Smaller fonts and tighter spacing for better readability
+| Command | Description |
+|---------|-------------|
+| `Antigravity: Switch Model` | Choose a different AI model |
+| `Antigravity: Switch IDE Account` | Open IDE account manager |
+| `Antigravity: Open Dashboard` | Open proxy dashboard in browser |
 
-## ☕ Support
+## Requirements
 
-If this extension saves you time, consider supporting the development!
+- Antigravity Proxy running on `localhost:8080`
+- VS Code / Antigravity 1.80.0 or newer
 
-[![ko-fi](https://storage.ko-fi.com/cdn/kofi1.png)](https://ko-fi.com/ai_dev_2024)
+## Installation
 
-## 📄 License
+```powershell
+# From packaged VSIX
+antigravity --install-extension claude-proxy-status-3.6.0.vsix
+```
+
+Or install from marketplace.
+
+## Publishing
+
+```powershell
+./publish.ps1
+```
+
+## License
 
 MIT
