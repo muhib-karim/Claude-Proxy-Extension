@@ -619,7 +619,7 @@ async function lookupIDEAccount() {
 
     // Step 3: Call GetUserStatus API on each port until one works
     for (const port of ports) {
-        let userStatus = null;
+        let userStatus;
         try {
             userStatus = await callGetUserStatus(port, processInfo.csrfToken);
         } catch (e) {
