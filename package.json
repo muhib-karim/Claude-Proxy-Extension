@@ -57,7 +57,7 @@
                     "type": "string",
                     "default": "",
                     "scope": "machine",
-                    "markdownDescription": "Absolute path to the proxy's entry script (for example `/home/me/proxy/src/index.js`). Only used as a fallback: when `pm2 restart antigravity-proxy` fails because the proxy is not registered with PM2 yet, the extension runs `pm2 start <path> --name antigravity-proxy`. Leave empty to only use `pm2 restart`."
+                    "markdownDescription": "Absolute path to the proxy's entry script (for example `/path/to/proxy/src/index.js`). Only used as a fallback: when `pm2 restart antigravity-proxy` fails because the proxy is not registered with PM2 yet, the extension runs `pm2 start <path> --name antigravity-proxy`. Leave empty to only use `pm2 restart`."
                 }
             }
         }
@@ -67,8 +67,8 @@
         "url": "https://github.com/muhib-karim/Claude-Proxy-Extension/issues"
     },
     "devDependencies": {
-        "@eslint/js": "^9.39.5",
-        "eslint": "^9.39.5",
-        "globals": "^17.13.0"
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0"
     }
 }

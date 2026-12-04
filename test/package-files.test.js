@@ -164,12 +164,11 @@ test('CI pins every action to a commit, checks the package and never publishes',
     assert.doesNotMatch(workflow, /ovsx|vsce(@[\d.]+)? publish/, 'CI must never publish');
 });
 
-test('.gitleaksignore holds only the documented historical fingerprint', () => {
+test('.gitleaksignore has no active suppressions and extracted dirs remain absent', () => {
     const lines = fs.readFileSync(path.join(ROOT, '.gitleaksignore'), 'utf8')
         .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-    assert.deepEqual(lines, [
-        '3b3f8301bd4ea8e6cffef68db78dddf579bf0d51:extracted-3.3.0/extension/extension.js:generic-api-key:36'
-    ]);
-    // The ignored path must stay deleted from the tree
+    assert.deepEqual(lines, []);
+    // The unpacked VSIX paths must stay deleted from the tree
     assert.equal(fs.existsSync(path.join(ROOT, 'extracted-3.3.0')), false);
+    assert.equal(fs.existsSync(path.join(ROOT, 'extracted-3.4.0')), false);
 });

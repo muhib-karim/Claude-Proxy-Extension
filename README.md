@@ -70,7 +70,7 @@ You can also open the folder in VS Code and press <kbd>F5</kbd> to launch an Ext
 
 | Setting | Default | What it does |
 |---|---|---|
-| `antigravity.proxyScriptPath` | empty | Absolute path of the proxy's entry script, for example `/home/me/proxy/src/index.js`. Only used as a fallback: when `pm2 restart antigravity-proxy` fails because the proxy isn't registered with PM2 yet, the extension runs `pm2 start <path> --name antigravity-proxy`. Leave it empty to only ever use `pm2 restart`. |
+| `antigravity.proxyScriptPath` | empty | Absolute path of the proxy's entry script, for example `/path/to/proxy/src/index.js`. Only used as a fallback: when `pm2 restart antigravity-proxy` fails because the proxy isn't registered with PM2 yet, the extension runs `pm2 start <path> --name antigravity-proxy`. Leave it empty to only ever use `pm2 restart`. |
 
 The setting is machine-scoped, so a workspace can't set it. Relative paths and values containing quotes, backticks, a dollar or percent sign, line breaks or a trailing backslash are rejected before anything is executed.
 
@@ -142,7 +142,7 @@ test/                         # node:test suites; test/support/harness.js fakes 
 scripts/check-vsix-files.js   # package content check (npm run verify:package)
 docs/banner.png               # README banner (banner.svg is its source; vsce rejects SVG images)
 .vscodeignore                 # allowlist of files that go into the VSIX
-.gitleaksignore               # one documented historical gitleaks finding
+.gitleaksignore               # gitleaks ignore list (currently empty; history purged)
 eslint.config.js              # lint configuration
 publish.ps1                   # check + package + publish to Open VSX (reads OVSX_TOKEN from env/.env)
 CHANGELOG.md
