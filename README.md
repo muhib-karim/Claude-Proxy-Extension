@@ -4,14 +4,14 @@
 
 <!-- vet-brand-kit:start -->
 <p align="center">
-  <img src="docs/assets/brand/logo.svg" alt="Claude Proxy Extension logo" width="60" height="60">
+  <img src="docs/assets/brand/logo.png" alt="Claude Proxy Extension logo" width="60" height="60">
 </p>
 
 <p align="center">
-  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/assets/brand/btn-openvsx.svg" alt="Open VSX Store"></a>
-  <a href="#quick-start"><img src="docs/assets/brand/btn-quickstart.svg" alt="Install"></a>
-  <a href="#antigravity-proxy-status-vs-code-extension"><img src="docs/assets/brand/btn-features.svg" alt="Features"></a>
-  <a href="SECURITY.md"><img src="docs/assets/brand/btn-security.svg" alt="Security"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/assets/brand/btn-openvsx.png" height="38" alt="Open VSX Store"></a>
+  <a href="#quick-start"><img src="docs/assets/brand/btn-quickstart.png" height="38" alt="Install"></a>
+  <a href="#antigravity-proxy-status-vs-code-extension"><img src="docs/assets/brand/btn-features.png" height="38" alt="Features"></a>
+  <a href="SECURITY.md"><img src="docs/assets/brand/btn-security.png" height="38" alt="Security"></a>
 </p>
 <!-- vet-brand-kit:end -->
 
