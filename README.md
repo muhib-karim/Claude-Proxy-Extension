@@ -1,6 +1,20 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Claude Proxy Extension banner" width="100%">
+  <img src="docs/assets/brand/banner.png" alt="Claude Proxy Extension banner" width="100%">
 </p>
+
+<!-- vet-brand-kit:start -->
+<p align="center">
+  <img src="docs/assets/brand/logo.svg" alt="Claude Proxy Extension logo" width="60" height="60">
+</p>
+
+<p align="center">
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/assets/brand/btn-openvsx.svg" alt="Open VSX Store"></a>
+  <a href="#quick-start"><img src="docs/assets/brand/btn-quickstart.svg" alt="Install"></a>
+  <a href="#antigravity-proxy-status-vs-code-extension"><img src="docs/assets/brand/btn-features.svg" alt="Features"></a>
+  <a href="SECURITY.md"><img src="docs/assets/brand/btn-security.svg" alt="Security"></a>
+</p>
+<!-- vet-brand-kit:end -->
+
 
 <p align="center"><b>Per-window model switching and live quota monitoring for a local Claude / Gemini proxy, right in the VS Code status bar.</b></p>
 
@@ -19,6 +33,13 @@ switch models in one click, and check per-account Claude and Gemini quota withou
 It's published on Open VSX as **[`ai-dev-2024.claude-proxy-status`](https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status)**.
 
 ![Quota popup](screenshot-quota-popup.png)
+
+
+<!-- vet-poster:start -->
+<p align="center">
+  <img src="docs/assets/brand/poster.png" alt="Claude Proxy Extension architecture overview" width="100%">
+</p>
+<!-- vet-poster:end -->
 
 ## Key features
 
