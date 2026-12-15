@@ -30,10 +30,12 @@
     "main": "./extension.js",
     "scripts": {
         "lint": "eslint .",
-        "test": "node --test test/quota.test.js test/pm2.test.js test/extension.test.js test/extension.behavior.test.js test/package-files.test.js",
+        "test": "node --test test/quota.test.js test/pm2.test.js test/extension.test.js test/extension.behavior.test.js test/package-files.test.js test/proxy-ext-fast.test.js",
         "check": "npm run lint && npm test",
         "verify:package": "npx --yes @vscode/vsce@4.1.0 ls | node scripts/check-vsix-files.js",
-        "package": "npx --yes @vscode/vsce@4.1.0 package"
+        "package": "npx --yes @vscode/vsce@4.1.0 package",
+        "build:rust": "cargo build --release --manifest-path rust/claude-proxy-ext-fast/Cargo.toml && node -e \"const fs=require('fs'),p=process.platform,e=p==='darwin'?'dylib':p==='win32'?'dll':'so',pre=p==='win32'?'':'lib';fs.copyFileSync('rust/claude-proxy-ext-fast/target/release/'+pre+'claude_proxy_ext_fast.'+e,'rust/claude-proxy-ext-fast/claude_proxy_ext_fast.node')\"",
+        "bench": "node benchmarks/bench_rust_accel.js"
     },
     "contributes": {
         "commands": [

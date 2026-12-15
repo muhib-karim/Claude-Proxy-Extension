@@ -4,6 +4,18 @@ All notable changes to the VS Code extension will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Optional Rust N-API v3 Accelerator (`rust/claude-proxy-ext-fast`)**: fat-LTO native crate accelerating single-pass streaming `/account-limits` JSON parsing/aggregation/sorting (**2.05x**), ReDoS-free `netstat` (**1.95x**) and `wmic` (**4.43x**) parsing, and bulk-copying log/error secret redaction (**5.33x**). Bridged via `lib/proxy-ext-fast.js` with 100%-parity pure-JS fallback (`CLAUDE_PROXY_EXT_FORCE_JS=1`), dual-mode tests (`test/proxy-ext-fast.test.js`), and reproducible benchmark (`benchmarks/bench_rust_accel.js`, `npm run build:rust`, `npm run bench`).
+
+### Security & Hardening
+- **Secret redaction in logs and error messages**: all logged PM2 errors, language-server errors, `/session-model` HTTP error body previews, and user-facing request error descriptions pass through linear-time `redactSecrets()` (masking URL credentials, Bearer/Basic headers, `--csrf_token` / `X-Codeium-Csrf-Token`, OAuth/API keys, JWTs, and sensitive JSON fields).
+- **Bounded HTTP body reads**: enforced a 4 MiB response body cap (`MAX_HTTP_BODY_BYTES`) and response `'error'` handlers across `readBody()`, `/account-limits`, and `/active-model` polls to prevent memory exhaustion from misbehaving local services.
+- **ReDoS, disposal & PM2 validation fixes**: replaced the nested `\r*` `wmic` split regex with a linear-time parser, replaced `Math.min(...pcts)` spread in `processQuotaData()` with an O(1)-space running minimum, guarded `ensureProxyRunning()` against post-shutdown/disabled PM2 spawns, prevented duplicate HTTP fallbacks in `callGetUserStatus()`, cancelled active `waitForProxyReady` delay timers on `shutdown()`, rejected NUL/control characters in `validateProxyScriptPath()`, and blocked native binaries / Rust `target/` outputs in `scripts/check-vsix-files.js`.
+
+---
+
 ## [4.3.1] - 2026-11-10
 
 ### Security

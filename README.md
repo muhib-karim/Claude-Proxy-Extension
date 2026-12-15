@@ -122,6 +122,31 @@ flowchart LR
 - `extension.js` contains everything that touches the `vscode` API, HTTP or child processes.
 - `lib/quota.js` has no `vscode` dependency. It aggregates quotas (minimum per model and per family across healthy accounts), sorts accounts, draws the quota bars, formats reset times, maps model ids to display names, and parses `wmic`/`netstat` output and the language server's reply. That keeps it unit-testable with plain Node.
 - `lib/pm2.js` builds the PM2 commands and validates `antigravity.proxyScriptPath`, also without `vscode`.
+- `lib/proxy-ext-fast.js` bridges the optional fat-LTO Rust N-API v3 crate (`rust/claude-proxy-ext-fast/`) with a 100%-parity pure-JS fallback (`CLAUDE_PROXY_EXT_FORCE_JS=1`) for single-pass quota JSON aggregation, linear-time `wmic`/`netstat` parsing, and log/error secret redaction.
+
+## Optional Rust N-API v3 Acceleration
+
+Quota payload aggregation, Windows `wmic`/`netstat` output parsing, and log/error secret redaction are accelerated
+by an optional fat-LTO Rust N-API v3 crate (`rust/claude-proxy-ext-fast/`), bridged via `lib/proxy-ext-fast.js`
+with a 100%-parity pure-JS fallback (`CLAUDE_PROXY_EXT_FORCE_JS=1`). When the native `.node` binary is absent or
+`CLAUDE_PROXY_EXT_FORCE_JS=1` is set, the extension falls back to pure JavaScript transparently.
+
+```bash
+npm run build:rust                           # builds fat-LTO rust/claude-proxy-ext-fast -> claude_proxy_ext_fast.node
+npm run bench                                # asserts 100% parity & runs median-of-25 benchmark
+CLAUDE_PROXY_EXT_FORCE_JS=1 npm test         # run full test suite on pure-JS fallback
+cargo test --release --manifest-path rust/claude-proxy-ext-fast/Cargo.toml
+cargo clippy --all-targets --manifest-path rust/claude-proxy-ext-fast/Cargo.toml -- -D warnings
+```
+
+Measured median timings (Node v22.23.5, `rustc 1.100.1`, fat-LTO release profile, 100% parity asserted before timing):
+
+| Workload | Pure JS (median ms) | Rust N-API v3 (median ms) | Speedup |
+|---|---:|---:|---:|
+| Quota JSON parse + aggregation + sort (223 KB / 500 accounts) | 2.50 | 1.22 | **2.05x** |
+| Windows `netstat -ano` PID port scan (3,000 rows) | 1.06 | 0.54 | **1.95x** |
+| Windows `wmic /format:list` scan (1,000 processes) | 0.84 | 0.19 | **4.43x** |
+| Secret & credential redaction (498 KB / 2,000 lines) | 15.85 | 2.98 | **5.33x** |
 
 ## Testing
 
@@ -159,6 +184,9 @@ npm run package          # builds claude-proxy-status-<version>.vsix
 extension.js                  # VS Code entry point (activate/deactivate, status bar, commands, polling)
 lib/quota.js                  # pure, unit-tested helpers (quotas, formatting, parsers)
 lib/pm2.js                    # pure, unit-tested PM2 command builder
+lib/proxy-ext-fast.js         # optional Rust N-API v3 bridge + 100%-parity pure-JS fallback
+rust/claude-proxy-ext-fast/   # optional fat-LTO Rust N-API v3 accelerator crate
+benchmarks/                   # reproducible Rust vs pure-JS parity benchmark
 test/                         # node:test suites; test/support/harness.js fakes vscode, http and exec
 scripts/check-vsix-files.js   # package content check (npm run verify:package)
 docs/banner.png               # README banner (banner.svg is its source; vsce rejects SVG images)

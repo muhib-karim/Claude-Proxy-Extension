@@ -13,3 +13,4 @@
 !CHANGELOG.md
 !LICENSE
 !icon.png
+# Rust native sources/binaries (rust/**, *.node, target/**) and benchmarks/ stay excluded by ** above.

@@ -8,7 +8,7 @@ const { exec } = require('child_process');
 const crypto = require('crypto');
 const {
     MODELS,
-    processQuotaData,
+    processQuotaJson,
     sortAccountsByClaudeQuota,
     shortEmail,
     createSmallQuotaBar,
@@ -18,6 +18,7 @@ const {
     parseNetstatPorts,
     parseUserStatusResponse
 } = require('./lib/quota');
+const { redactSecrets } = require('./lib/proxy-ext-fast');
 const { PM2_RESTART_COMMAND, PM2_STOP_COMMAND, buildPm2StartCommand } = require('./lib/pm2');
 
 // ==================== STATE ====================
@@ -49,7 +50,9 @@ const WINDOW_MODEL_KEY = 'antigravity.windowModel';  // workspaceState key for p
 // Configuration
 const PROXY_POLL_INTERVAL_MS = 5000;
 const ACCOUNT_POLL_INTERVAL_MS = 60 * 1000;  // 60 seconds - refresh account frequently
+const MAX_HTTP_BODY_BYTES = 4 * 1024 * 1024; // 4 MiB hard cap on local HTTP/HTTPS response bodies
 const CLAUDE_SETTINGS_PATH = path.join(os.homedir(), '.claude', 'settings.json');
+const activeDelayTimers = new Set();         // Tracked so shutdown() cancels waitForProxyReady timers immediately
 
 
 // ==================== PROXY START / STOP (PM2) ====================
@@ -103,6 +106,7 @@ function ensureProxyRunning() {
     });
 
     req.on('error', () => {
+        if (isDisposed || !isProxyEnabled) return;
         if (timedOut) {
             // Slow is not down. Restarting here would drop the in-flight requests of every
             // window, once per window that is starting up; the regular poll will report the state.
@@ -112,8 +116,9 @@ function ensureProxyRunning() {
         // Proxy is not running, try to start it via PM2
         console.log('[Claude Proxy] Proxy offline, attempting PM2 restart...');
         runPm2Start((error) => {
+            if (isDisposed) return;
             if (error) {
-                console.log(`[Claude Proxy] PM2 restart failed (${error.message}). ${PM2_START_HINT}`);
+                console.log(`[Claude Proxy] PM2 restart failed (${redactSecrets(error.message)}). ${PM2_START_HINT}`);
             } else {
                 console.log('[Claude Proxy] Proxy started successfully via PM2');
             }
@@ -135,7 +140,7 @@ async function startProxyViaPM2() {
     const error = await new Promise((resolve) => runPm2Start(resolve));
     if (cancelled()) return;
     if (error) {
-        console.log('[Claude Proxy] PM2 start failed:', error.message);
+        console.log('[Claude Proxy] PM2 start failed:', redactSecrets(error.message));
         vscode.window.showWarningMessage(isInvalidScriptPath(error)
             ? error.message
             : `Could not start the proxy with PM2. ${PM2_START_HINT}`);
@@ -153,7 +158,7 @@ function stopProxyViaPM2() {
     runPm2(PM2_STOP_COMMAND, (error) => {
         if (isDisposed) return;
         if (error) {
-            console.log('[Claude Proxy] PM2 stop failed:', error.message);
+            console.log('[Claude Proxy] PM2 stop failed:', redactSecrets(error.message));
             vscode.window.showWarningMessage(`Proxy disabled, but PM2 could not stop it. Run: ${PM2_STOP_COMMAND}`);
         } else {
             vscode.window.showInformationMessage('⏸️ Proxy stopped. Use Antigravity Manager instead.');
@@ -162,7 +167,19 @@ function stopProxyViaPM2() {
 }
 
 function delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise((resolve) => {
+        const entry = { cancel: () => {} };
+        const finish = () => {
+            activeDelayTimers.delete(entry);
+            resolve();
+        };
+        const timer = setTimeout(finish, ms);
+        entry.cancel = () => {
+            clearTimeout(timer);
+            finish();
+        };
+        activeDelayTimers.add(entry);
+    });
 }
 
 // One GET /health. Any HTTP answer means the proxy is listening.
@@ -200,7 +217,7 @@ function describeRequestError(error) {
     if (error.code === 'ECONNREFUSED') return 'the proxy is not reachable';
     if (error.code === 'ETIMEDOUT') return 'the proxy did not answer in time';
     if (error.code === 'ECONNRESET') return 'the proxy closed the connection';
-    return error.message || String(error);
+    return redactSecrets(error.message || String(error));
 }
 
 // Set the model and tell the user when that fails. Never rejects, so no caller can leak a rejection.
@@ -209,7 +226,7 @@ async function trySetModelOnProxy(model) {
         await setModelOnProxy(model);
         return true;
     } catch (e) {
-        console.log('[Claude Proxy] Model switch failed:', e && e.message);
+        console.log('[Claude Proxy] Model switch failed:', redactSecrets(e && e.message));
         if (!isDisposed) {
             vscode.window.showErrorMessage(`Failed to switch model: ${describeRequestError(e)}`);
         }
@@ -226,7 +243,7 @@ async function startProxyAndSetModel(model) {
     const startError = await new Promise((resolve) => runPm2Start(resolve));
     if (superseded()) return;
     if (startError) {
-        console.log('[Claude Proxy] PM2 start failed:', startError.message);
+        console.log('[Claude Proxy] PM2 start failed:', redactSecrets(startError.message));
         vscode.window.showErrorMessage(isInvalidScriptPath(startError)
             ? startError.message
             : `Failed to start proxy. Run: ${PM2_RESTART_COMMAND} (or set "antigravity.proxyScriptPath")`);
@@ -518,13 +535,17 @@ async function showQuotaQuickPick() {
         }
 
         // Per-account breakdown - clean label
-        if (proxyQuotaData.accounts && proxyQuotaData.accounts.length > 0) {
+        const hasSorted = Array.isArray(proxyQuotaData.sortedAccounts) && proxyQuotaData.sortedAccounts.length > 0;
+        const hasRawAccounts = Array.isArray(proxyQuotaData.accounts) && proxyQuotaData.accounts.length > 0;
+        if (hasSorted || hasRawAccounts) {
             items.push({
                 label: `${proxyQuotaData.totalAccounts} Google Account(s)`,
                 kind: vscode.QuickPickItemKind.Separator
             });
 
-            const accountsWithQuota = sortAccountsByClaudeQuota(proxyQuotaData.accounts);
+            const accountsWithQuota = hasSorted
+                ? proxyQuotaData.sortedAccounts.map((row) => ({ acc: { email: row.email }, ...row }))
+                : sortAccountsByClaudeQuota(proxyQuotaData.accounts);
 
             for (const { acc, claudePct, geminiPct, claudeReset, geminiReset } of accountsWithQuota) {
                 const name = shortEmail(acc.email);
@@ -590,7 +611,7 @@ async function fetchIDEAccount() {
     try {
         account = await lookupIDEAccount();
     } catch (e) {
-        console.log('[Claude Proxy] Could not fetch Antigravity account:', e.message);
+        console.log('[Claude Proxy] Could not fetch Antigravity account:', redactSecrets(e.message));
     } finally {
         ideAccountFetchInFlight = false;
     }
@@ -678,18 +699,34 @@ function getProcessPorts(pid) {
 // Collect a response body. Rejects when the connection drops before the response completes:
 // in that case Node fires neither the response's 'end' nor the request's 'error', so a promise
 // that only listens for those two would stay pending forever.
-function readBody(res) {
+function readBody(res, maxBytes = MAX_HTTP_BODY_BYTES) {
     return new Promise((resolve, reject) => {
         let data = '';
-        let ended = false;
-        res.on('data', chunk => data += chunk);
+        let totalBytes = 0;
+        let settled = false;
+        const fail = (err) => {
+            if (settled) return;
+            settled = true;
+            reject(err);
+        };
+        res.on('data', (chunk) => {
+            if (settled) return;
+            totalBytes += Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(String(chunk));
+            if (totalBytes > maxBytes) {
+                if (typeof res.destroy === 'function') res.destroy();
+                fail(new Error('Response body exceeded maximum allowed size'));
+                return;
+            }
+            data += chunk;
+        });
         res.on('end', () => {
-            ended = true;
+            if (settled) return;
+            settled = true;
             resolve(data);
         });
-        res.on('error', reject);
+        res.on('error', fail);
         res.on('close', () => {
-            if (!ended) reject(new Error('Connection closed before the response completed'));
+            fail(new Error('Connection closed before the response completed'));
         });
     });
 }
@@ -721,23 +758,30 @@ function callGetUserStatus(port, csrfToken) {
             timeout: 3000
         };
 
+        let settled = false;
+        let fellBack = false;
+        const ok = (val) => { if (!settled) { settled = true; resolve(val); } };
+        const fail = (err) => { if (!settled) { settled = true; reject(err); } };
+
         const handleResponse = (res) => {
-            readBody(res).then(data => resolve(parseUserStatusResponse(data))).catch(reject);
+            readBody(res).then(data => ok(parseUserStatusResponse(data))).catch(fail);
         };
 
         // Try HTTPS first
         const req = https.request(options, handleResponse);
 
         req.on('error', (e) => {
+            if (settled || fellBack) return;
             if (e && e.code === 'ETIMEDOUT') {
                 // A port that does not answer is not retried over plain HTTP: that would only
                 // send the CSRF token again, in cleartext, after this promise has given up
-                reject(e);
+                fail(e);
                 return;
             }
+            fellBack = true;
             // Try HTTP fallback (the language server speaks plain HTTP on some ports)
             const httpReq = http.request({ ...options, protocol: undefined }, handleResponse);
-            httpReq.on('error', reject);
+            httpReq.on('error', fail);
             httpReq.on('timeout', () => httpReq.destroy(timeoutError()));
             httpReq.write(body);
             httpReq.end();
@@ -764,20 +808,31 @@ function fetchProxyQuotaData() {
         timeout: 5000
     }, (res) => {
         let data = '';
-        res.on('data', chunk => data += chunk);
+        let totalBytes = 0;
+        let overflowed = false;
+        res.on('data', (chunk) => {
+            if (overflowed) return;
+            totalBytes += Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(String(chunk));
+            if (totalBytes > MAX_HTTP_BODY_BYTES) {
+                overflowed = true;
+                if (typeof res.destroy === 'function') res.destroy();
+                return;
+            }
+            data += chunk;
+        });
+        res.on('error', () => done());
         res.on('end', () => {
             done();
-            if (isDisposed || !isProxyEnabled) return;  // answer arrived after a disable/deactivate
+            if (overflowed || isDisposed || !isProxyEnabled) return;  // answer arrived after a disable/deactivate
             if (res.statusCode !== 200) {
                 console.log(`[Claude Proxy] /account-limits answered HTTP ${res.statusCode}; keeping previous quota data`);
                 return;
             }
             try {
-                const json = JSON.parse(data);
-                proxyQuotaData = processQuotaData(json);
+                proxyQuotaData = processQuotaJson(data);
                 updateQuotaStatusBar();
             } catch (e) {
-                console.log('[Claude Proxy] Could not parse quota data:', e.message);
+                console.log('[Claude Proxy] Could not parse quota data:', redactSecrets(e.message));
             }
         });
     });
@@ -849,10 +904,22 @@ function checkProxyHealth() {
         timeout: 2000
     }, (res) => {
         let data = '';
-        res.on('data', chunk => data += chunk);
+        let totalBytes = 0;
+        let overflowed = false;
+        res.on('data', (chunk) => {
+            if (overflowed) return;
+            totalBytes += Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(String(chunk));
+            if (totalBytes > MAX_HTTP_BODY_BYTES) {
+                overflowed = true;
+                if (typeof res.destroy === 'function') res.destroy();
+                return;
+            }
+            data += chunk;
+        });
+        res.on('error', () => done());
         res.on('end', () => {
             done();
-            if (isDisposed || !isProxyEnabled) return;  // answer arrived after a disable/deactivate
+            if (overflowed || isDisposed || !isProxyEnabled) return;  // answer arrived after a disable/deactivate
 
             // Only the parse is guarded: an exception in the status bar code below must never be
             // mistaken for "the proxy is down"
@@ -922,7 +989,7 @@ function postSessionModel(model) {
                 if (res.statusCode === 200) {
                     resolve();
                 } else {
-                    console.log(`[Claude Proxy] /session-model answered HTTP ${res.statusCode}: ${String(data).slice(0, 200)}`);
+                    console.log(`[Claude Proxy] /session-model answered HTTP ${res.statusCode}: ${redactSecrets(String(data).slice(0, 200))}`);
                     reject(new Error(`HTTP ${res.statusCode}`));
                 }
             }).catch(reject);
@@ -964,7 +1031,7 @@ function resendWindowModel() {
         sessionModelSynced = true;
         console.log(`[Claude Proxy] Re-sent session model after reconnect: ${windowId.slice(0, 8)} -> ${savedModel}`);
     }, (e) => {
-        console.log('[Claude Proxy] Could not re-send session model after reconnect:', e && e.message);
+        console.log('[Claude Proxy] Could not re-send session model after reconnect:', redactSecrets(e && e.message));
     }).finally(() => {
         sessionResendInFlight = false;
     });
@@ -999,6 +1066,10 @@ function clearTimers() {
     if (accountPollInterval) clearInterval(accountPollInterval);
     pollInterval = null;
     accountPollInterval = null;
+    for (const entry of [...activeDelayTimers]) {
+        entry.cancel();
+    }
+    activeDelayTimers.clear();
 }
 
 // Runs from deactivate() and again when the subscriptions are disposed; safe to call twice.

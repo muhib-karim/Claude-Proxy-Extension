@@ -27,7 +27,9 @@ const FORBIDDEN = [
     ['node_modules', /(^|\/)node_modules\//],
     ['tests', /(^|\/)test\//],
     ['unpacked copy of an old build', /(^|\/)extracted-[^/]*(\/|$)/],
-    ['publish script', /\.ps1$/]
+    ['publish script', /\.ps1$/],
+    ['native binary', /\.(node|so|dylib|dll|wasm)$/],
+    ['Rust build output', /(^|\/)target\//]
 ];
 
 // The only files the extension needs at runtime (lower-cased; vsce renames README, CHANGELOG and

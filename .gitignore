@@ -9,3 +9,13 @@ node_modules
 .secrets
 *.pem
 *.key
+
+# Rust native accelerator build artifacts (never commit compiled binaries)
+rust/*/target/
+*.node
+*.so
+*.dylib
+*.dll
+*.wasm
+pkg/
+pkg-*/
