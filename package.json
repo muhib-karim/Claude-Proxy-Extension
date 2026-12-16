@@ -2,7 +2,7 @@
     "name": "claude-proxy-status",
     "displayName": "Antigravity Proxy Status",
     "description": "Model switching with account & quota display - proxy auto-starts only when enabled",
-    "version": "4.3.1",
+    "version": "4.3.2",
     "publisher": "ai-dev-2024",
     "repository": {
         "type": "git",
@@ -64,9 +64,12 @@
             }
         }
     },
-    "homepage": "https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status",
+    "homepage": "https://github.com/muhib-karim/Claude-Proxy-Extension",
     "bugs": {
         "url": "https://github.com/muhib-karim/Claude-Proxy-Extension/issues"
+    },
+    "sponsor": {
+        "url": "https://buymeacoffee.com/muhib.karim"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

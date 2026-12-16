@@ -1,0 +1,115 @@
+name: Release
+
+# Runs on version tags (vX.Y.Z) or manual dispatch. Verifies lint, tests, and VSIX allowlist,
+# publishes a GitHub Release with the .vsix and SHA256SUMS.txt, and publishes to Open VSX
+# when secrets.OVSX_PAT is configured and that version is not already published.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify, package, release, publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag matches package.json version
+        id: meta
+        run: |
+          pkg_version="$(node -p "require('./package.json').version")"
+          echo "VERSION=$pkg_version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag_version="v$pkg_version"
+            if [ "$tag_version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $tag_version"
+              exit 1
+            fi
+          fi
+
+      - name: Lint and test
+        run: |
+          npm run lint
+          npm test
+
+      - name: Verify allowlist and package VSIX
+        run: |
+          npm run verify:package
+          npx --yes @vscode/vsce@4.1.0 package
+          unzip -Z1 ./*.vsix | node scripts/check-vsix-files.js
+          sha256sum ./*.vsix > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          files: |
+            *.vsix
+            SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## Antigravity Proxy Status ${{ github.ref_name }}
+
+            ### Installation
+            1. Download the `.vsix` file below (and verify against `SHA256SUMS.txt`)
+            2. In VS Code / Antigravity: `Cmd/Ctrl+Shift+P` → "Extensions: Install from VSIX..."
+            3. Select the downloaded file
+
+            Published on Open VSX as [`ai-dev-2024.claude-proxy-status`](https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status).
+
+            ---
+
+            ☕ **Support development**: [buymeacoffee.com/muhib.karim](https://buymeacoffee.com/muhib.karim)
+
+      - name: Check whether version is already on Open VSX
+        id: ovsx_check
+        env:
+          EXT_VERSION: ${{ steps.meta.outputs.VERSION }}
+        run: |
+          if curl -sf "https://open-vsx.org/api/ai-dev-2024/claude-proxy-status/$EXT_VERSION" > /dev/null; then
+            echo "Version $EXT_VERSION is already published on Open VSX; skipping upload"
+            echo "PUBLISHED=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "PUBLISHED=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to Open VSX
+        if: steps.ovsx_check.outputs.PUBLISHED != 'true' && env.HAS_OVSX_PAT == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1.4.0 publish ./*.vsix
+
+      - name: Note skipped Open VSX upload
+        if: steps.ovsx_check.outputs.PUBLISHED != 'true' && env.HAS_OVSX_PAT != 'true'
+        run: echo "::notice::OVSX_PAT is not configured; packaged VSIX was not published to Open VSX"

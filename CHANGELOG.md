@@ -4,10 +4,12 @@ All notable changes to the VS Code extension will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [4.3.2] - 2026-12-16
 
 ### Added
 - **Optional Rust N-API v3 Accelerator (`rust/claude-proxy-ext-fast`)**: fat-LTO native crate accelerating single-pass streaming `/account-limits` JSON parsing/aggregation/sorting (**2.05x**), ReDoS-free `netstat` (**1.95x**) and `wmic` (**4.43x**) parsing, and bulk-copying log/error secret redaction (**5.33x**). Bridged via `lib/proxy-ext-fast.js` with 100%-parity pure-JS fallback (`CLAUDE_PROXY_EXT_FORCE_JS=1`), dual-mode tests (`test/proxy-ext-fast.test.js`), and reproducible benchmark (`benchmarks/bench_rust_accel.js`, `npm run build:rust`, `npm run bench`).
+- **Automated Release Workflow (`.github/workflows/release.yml`)**: tagged `v*` releases now verify lint, tests, and VSIX allowlist checks, publish a GitHub Release with `.vsix` + `SHA256SUMS.txt`, and optionally publish to Open VSX when `secrets.OVSX_PAT` is configured.
+- **Open VSX Live Badges & Package Metadata**: added live Open VSX version and download badges to `README.md`, set `package.json` `homepage` to the GitHub repository, and added `sponsor` (`https://buymeacoffee.com/muhib.karim`).
 
 ### Security & Hardening
 - **Secret redaction in logs and error messages**: all logged PM2 errors, language-server errors, `/session-model` HTTP error body previews, and user-facing request error descriptions pass through linear-time `redactSecrets()` (masking URL credentials, Bearer/Basic headers, `--csrf_token` / `X-Codeium-Csrf-Token`, OAuth/API keys, JWTs, and sensitive JSON fields).
