@@ -22,6 +22,10 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Top language" src="https://img.shields.io/github/languages/top/muhib-karim/Claude-Proxy-Extension">
   <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="https://img.shields.io/open-vsx/dt/ai-dev-2024/claude-proxy-status?style=for-the-badge&color=22C55E&label=Open%20VSX%20Downloads" alt="Open VSX Downloads"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/Claude-Proxy-Extension?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/Claude-Proxy-Extension?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
 </p>
 
 # Antigravity Proxy Status (VS Code extension)
@@ -209,6 +213,17 @@ icon.png, screenshot*.png
 
 Issues and pull requests are welcome. Before opening a pull request, run `npm test` and `npm run lint`. Please keep each pull request focused and say how you tested it.
 
+
+## Support
+
+<p align="center">
+  If <strong>Antigravity Proxy Status</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
 ## License
 
 MIT License. Copyright 2026 Muhib Karim. See [LICENSE](LICENSE).
