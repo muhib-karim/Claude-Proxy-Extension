@@ -19,15 +19,15 @@
 <p align="center"><b>Per-window model switching and live quota monitoring for a local Claude / Gemini proxy, right in the VS Code status bar.</b></p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Top language" src="https://img.shields.io/github/languages/top/muhib-karim/Claude-Proxy-Extension">
+  <a href="LICENSE"><img alt="License: MIT" src="docs/badge-license.svg"></a>
+  <img alt="Top language" src="docs/badge-language.svg">
   <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="https://img.shields.io/open-vsx/v/ai-dev-2024/claude-proxy-status?style=for-the-badge&color=F6B13E&label=Open%20VSX" alt="Open VSX Version"></a>
-  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="https://img.shields.io/open-vsx/dt/ai-dev-2024/claude-proxy-status?style=for-the-badge&color=38BDF8&label=Open%20VSX%20Downloads" alt="Open VSX Downloads"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/releases"><img src="https://img.shields.io/github/downloads/muhib-karim/Claude-Proxy-Extension/total?label=GitHub%20release%20downloads&amp;style=for-the-badge&amp;color=38BDF8" alt="Claude-Proxy-Extension GitHub release downloads across all releases"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/Claude-Proxy-Extension?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/Claude-Proxy-Extension?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
-  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx.svg" alt="Open VSX Version"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx-downloads.svg" alt="Open VSX Downloads"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/releases"><img src="docs/badge-github-release-downloads.svg" alt="Claude-Proxy-Extension GitHub release downloads across all releases"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/stargazers"><img src="docs/badge-stars.svg" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/network/members"><img src="docs/badge-forks.svg" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="docs/badge-buy-me-a-coffee.svg" alt="Buy Me a Coffee"></a>
 </p>
 
 # Antigravity Proxy Status (VS Code extension)
