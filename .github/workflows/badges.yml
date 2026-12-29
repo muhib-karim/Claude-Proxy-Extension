@@ -29,6 +29,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/generate_badges.py
+      - name: Install ImageMagick
+        # The runner images no longer ship ImageMagick, and it is what renders
+        # the SVG badges to the PNGs the README embeds.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
       - name: Render PNG badges for the README
         # The VS Code Marketplace refuses SVGs in a README, so the badges the
         # README embeds are PNG renders of the same SVGs.
