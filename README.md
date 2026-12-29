@@ -19,15 +19,15 @@
 <p align="center"><b>Per-window model switching and live quota monitoring for a local Claude / Gemini proxy, right in the VS Code status bar.</b></p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="docs/badge-license.svg"></a>
-  <img alt="Top language" src="docs/badge-language.svg">
+  <a href="LICENSE"><img alt="License: MIT" src="docs/badge-license.png"></a>
+  <img alt="Top language" src="docs/badge-language.png">
   <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/muhib-karim/Claude-Proxy-Extension/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx.svg" alt="Open VSX Version"></a>
-  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx-downloads.svg" alt="Open VSX Downloads"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/releases"><img src="docs/badge-github-release-downloads.svg" alt="Claude-Proxy-Extension GitHub release downloads across all releases"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/stargazers"><img src="docs/badge-stars.svg" alt="GitHub Stars"></a>
-  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/network/members"><img src="docs/badge-forks.svg" alt="GitHub Forks"></a>
-  <a href="https://buymeacoffee.com/muhib.karim"><img src="docs/badge-buy-me-a-coffee.svg" alt="Buy Me a Coffee"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx.png" alt="Open VSX Version"></a>
+  <a href="https://open-vsx.org/extension/ai-dev-2024/claude-proxy-status"><img src="docs/badge-open-vsx-downloads.png" alt="Open VSX Downloads"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/releases"><img src="docs/badge-github-release-downloads.png" alt="Claude-Proxy-Extension GitHub release downloads across all releases"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/stargazers"><img src="docs/badge-stars.png" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/Claude-Proxy-Extension/network/members"><img src="docs/badge-forks.png" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="docs/badge-buy-me-a-coffee.png" alt="Buy Me a Coffee"></a>
 </p>
 
 # Antigravity Proxy Status (VS Code extension)
